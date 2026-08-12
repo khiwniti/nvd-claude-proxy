@@ -13,7 +13,6 @@ This module decides which model to use based on the request content:
 
 from __future__ import annotations
 
-
 import structlog
 
 from nvd_claude_proxy.config.models import ModelRegistry

@@ -7,10 +7,9 @@ They are 'frozen' to ensure immutability across pipeline stages.
 
 from __future__ import annotations
 
-from typing import Annotated, Any, Literal, Union
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, Field, model_validator
-
 
 # ── Content blocks ─────────────────────────────────────────────────────────────
 
@@ -87,19 +86,7 @@ class MCPToolResultBlock(BaseModel):
 
 
 ContentBlock = Annotated[
-    Union[
-        TextBlock,
-        ImageBlock,
-        ToolUseBlock,
-        ToolResultBlock,
-        ThinkingBlock,
-        RedactedThinkingBlock,
-        SearchResultBlock,
-        WebSearchToolResultBlock,
-        CodeExecutionToolResultBlock,
-        MCPToolUseBlock,
-        MCPToolResultBlock,
-    ],
+    TextBlock | ImageBlock | ToolUseBlock | ToolResultBlock | ThinkingBlock | RedactedThinkingBlock | SearchResultBlock | WebSearchToolResultBlock | CodeExecutionToolResultBlock | MCPToolUseBlock | MCPToolResultBlock,
     Field(discriminator="type"),
 ]
 

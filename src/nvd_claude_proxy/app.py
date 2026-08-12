@@ -16,7 +16,7 @@ from .config.settings import get_settings
 from .middleware.body_limit import BodyLimitMiddleware
 from .middleware.logging import LoggingMiddleware
 from .middleware.rate_limiter import DistributedRateLimiterMiddleware
-from .routes import count_tokens, dashboard, health, messages, metrics_route, models, stubs, openapi
+from .routes import count_tokens, dashboard, health, messages, metrics_route, models, openapi, stubs
 from .services.storage.factory import create_storage_engine
 
 _log = structlog.get_logger("nvd_claude_proxy.app")
@@ -24,12 +24,12 @@ _log = structlog.get_logger("nvd_claude_proxy.app")
 # Import security middleware for production hardening
 try:
     from .middleware.security import (
+        AuditLoggerMiddleware,
+        AuthMiddleware,
+        RequestTimingMiddleware,
         SecurityHeadersMiddleware,
         SSRFProtectionMiddleware,
         SuspiciousRequestDetectionMiddleware,
-        RequestTimingMiddleware,
-        AuditLoggerMiddleware,
-        AuthMiddleware,
     )
 
     _HAS_SECURITY_MIDDLEWARE = True

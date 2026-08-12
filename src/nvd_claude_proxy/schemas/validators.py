@@ -13,9 +13,9 @@ Security considerations:
 from __future__ import annotations
 
 import re
-from typing import Annotated, Any, Literal, Union
+from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, Field, field_validator, model_validator, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 # ── Constants ────────────────────────────────────────────────────────────────
 
@@ -129,7 +129,7 @@ class ImageBlock(BaseModel):
     """Image content block."""
 
     type: Literal["image"] = "image"
-    source: Union[ImageSourceBase64, ImageSourceURL]
+    source: ImageSourceBase64 | ImageSourceURL
     cache_control: CacheControlEphemeral | None = None
 
 
@@ -195,15 +195,7 @@ class DocumentBlock(BaseModel):
 
 
 ContentBlock = Annotated[
-    Union[
-        TextBlock,
-        ImageBlock,
-        DocumentBlock,
-        ToolUseBlock,
-        ToolResultBlock,
-        ThinkingBlock,
-        RedactedThinkingBlock,
-    ],
+    TextBlock | ImageBlock | DocumentBlock | ToolUseBlock | ToolResultBlock | ThinkingBlock | RedactedThinkingBlock,
     Field(discriminator="type"),
 ]
 
@@ -214,7 +206,7 @@ class Message(BaseModel):
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
     role: Literal["user", "assistant", "system"]
-    content: Union[str, list[ContentBlock]]
+    content: str | list[ContentBlock]
 
     @field_validator("content")
     @classmethod
@@ -277,7 +269,7 @@ class ToolChoiceNone(BaseModel):
 
 
 ToolChoice = Annotated[
-    Union[ToolChoiceAuto, ToolChoiceAny, ToolChoiceTool, ToolChoiceNone],
+    ToolChoiceAuto | ToolChoiceAny | ToolChoiceTool | ToolChoiceNone,
     Field(discriminator="type"),
 ]
 
@@ -401,7 +393,7 @@ class MessagesRequest(BaseModel):
         return v
 
     @model_validator(mode="after")
-    def validate_message_roles(self) -> "MessagesRequest":
+    def validate_message_roles(self) -> MessagesRequest:
         """Ensure first message is from user (Anthropic requirement)."""
         if self.messages:
             first_role = self.messages[0].role
@@ -412,7 +404,7 @@ class MessagesRequest(BaseModel):
         return self
 
     @model_validator(mode="after")
-    def validate_conversation_flow(self) -> "MessagesRequest":
+    def validate_conversation_flow(self) -> MessagesRequest:
         """Validate that messages alternate user/assistant properly."""
         last_role: str | None = None
         for idx, msg in enumerate(self.messages):

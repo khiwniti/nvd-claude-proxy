@@ -7,10 +7,10 @@ fragments (e.g. "<th") as visible text_delta events.
 
 from __future__ import annotations
 
+from nvd_claude_proxy.config.models import CapabilityManifest
 from nvd_claude_proxy.translators.stream_translator import StreamTranslator
 from nvd_claude_proxy.translators.tool_controller import ToolInvocationController
 from nvd_claude_proxy.translators.tool_translator import ToolIdMap
-from nvd_claude_proxy.config.models import CapabilityManifest
 
 
 def _new_translator() -> StreamTranslator:

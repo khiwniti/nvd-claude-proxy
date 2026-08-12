@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from typing import Set
 import structlog
 
 _log = structlog.get_logger("nvd_claude_proxy.beta")
@@ -33,7 +32,7 @@ BLOCK_TYPE_TO_BETA = {
 class BetaNegotiator:
     """Handles negotiation and validation of 'anthropic-beta' feature flags."""
 
-    def __init__(self, presented_betas: Set[str] | list[str]) -> None:
+    def __init__(self, presented_betas: set[str] | list[str]) -> None:
         self.presented = set(presented_betas)
 
     def validate_request(self, body: dict) -> None:
@@ -75,5 +74,5 @@ class BetaNegotiator:
     def is_supported(self, beta: str) -> bool:
         return beta in SUPPORTED_BETAS
 
-    def get_unsupported(self) -> Set[str]:
+    def get_unsupported(self) -> set[str]:
         return self.presented - SUPPORTED_BETAS

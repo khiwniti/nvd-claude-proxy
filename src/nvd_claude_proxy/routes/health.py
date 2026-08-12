@@ -23,7 +23,7 @@ async def readyz(request: Request) -> ORJSONResponse:
     Returns 200 if the upstream models endpoint responds, 503 otherwise.
     Load balancers should use this endpoint to gate traffic.
     """
-    from ..util.circuit_breaker import get_circuit_breaker_registry, CircuitState
+    from ..util.circuit_breaker import CircuitState, get_circuit_breaker_registry
     
     cb = await get_circuit_breaker_registry().get_or_create("nvidia_api")
     if cb.state == CircuitState.OPEN:

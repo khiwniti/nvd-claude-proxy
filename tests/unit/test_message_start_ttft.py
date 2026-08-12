@@ -16,7 +16,7 @@ from fastapi.testclient import TestClient
 
 os.environ.setdefault("NVIDIA_API_KEY", "test-key")
 
-from nvd_claude_proxy.app import create_app  # noqa: E402
+from nvd_claude_proxy.app import create_app
 
 
 async def _slow_upstream(*_args, **_kwargs) -> AsyncIterator[dict]:

@@ -2,7 +2,8 @@ from __future__ import annotations
 
 import asyncio
 import time
-from typing import AsyncIterator, Callable, Any
+from collections.abc import AsyncIterator, Callable
+from typing import Any
 
 import httpx
 import structlog
@@ -10,18 +11,20 @@ from fastapi import APIRouter, Request
 from fastapi.responses import ORJSONResponse, StreamingResponse
 
 from ..clients.nvidia_client import NvidiaClient
-from ..errors.mapper import openai_error_to_anthropic
-from ..translators.request_translator import ContextOverflowError, translate_request
-from ..translators.response_translator import translate_response
+from ..config.models import CapabilityManifest
 from ..core.events import StreamState
 from ..core.pipeline import Pipeline
 from ..core.processors import (
+    FinalizerProcessor,
     MetadataProcessor,
+    SafetyProcessor,
     TextProcessor,
     ToolProcessor,
-    SafetyProcessor,
-    FinalizerProcessor,
 )
+from ..errors.mapper import openai_error_to_anthropic
+from ..services.session_service import SessionService
+from ..translators.request_translator import ContextOverflowError, translate_request
+from ..translators.response_translator import translate_response
 from ..translators.tool_controller import ToolInvocationController
 from ..translators.tool_translator import ToolIdMap
 from ..translators.transformers import (
@@ -33,16 +36,14 @@ from ..translators.transformers import (
     WebSearchTransformer,
 )
 from ..util.anthropic_headers import new_request_id, standard_response_headers
+from ..util.cache_accounting import estimate_cache_tokens, has_cache_control_markers
+from ..util.circuit_breaker import CircuitBreakerOpenError, get_circuit_breaker_registry
 from ..util.cost import estimate_cost_usd
+from ..util.degradation import DegradationContext
 from ..util.metrics import inc_requests, inc_tokens, observe_duration
-from ..util.tokens import approximate_tokens
 from ..util.router import get_use_model
 from ..util.sse import encode_sse
-from ..util.cache_accounting import estimate_cache_tokens, has_cache_control_markers
-from ..util.circuit_breaker import get_circuit_breaker_registry, CircuitBreakerOpenError
-from ..config.models import CapabilityManifest
-from ..services.session_service import SessionService
-from ..util.degradation import DegradationContext
+from ..util.tokens import approximate_tokens
 
 # Import request validators for production hardening
 try:
@@ -633,7 +634,7 @@ async def messages(request: Request):
                         first_item: object = await asyncio.wait_for(
                             upstream_queue.get(), timeout=_PING_INTERVAL_SECONDS
                         )
-                    except asyncio.TimeoutError:
+                    except TimeoutError:
                         yield _encode_event("ping", {"type": "ping"})
                         first_item = await upstream_queue.get()
 
@@ -646,7 +647,7 @@ async def messages(request: Request):
                         if is_failover_status and attempt_idx < len(spec_chain) - 1:
                             try:
                                 await asyncio.wait_for(upstream_queue.get(), timeout=5.0)
-                            except asyncio.TimeoutError:
+                            except TimeoutError:
                                 pass
                             continue  # outer for-loop
 
@@ -700,7 +701,7 @@ async def messages(request: Request):
                             item = await asyncio.wait_for(
                                 upstream_queue.get(), timeout=_PING_INTERVAL_SECONDS
                             )
-                        except asyncio.TimeoutError:
+                        except TimeoutError:
                             yield _encode_event("ping", {"type": "ping"})
                             continue
                         if item is SENTINEL:

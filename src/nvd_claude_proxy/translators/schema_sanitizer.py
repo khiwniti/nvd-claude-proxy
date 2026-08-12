@@ -52,8 +52,8 @@ def sanitize_tool_name(name: str) -> str:
     # Truncate to 64 chars. If we truncate, add a hash suffix to avoid collisions.
     if len(cleaned) > 64 or cleaned != name:
         if len(cleaned) > 64:
-            import hashlib
             import base64
+            import hashlib
             digest = base64.urlsafe_b64encode(hashlib.sha256(name.encode()).digest())[:8].decode()
             cleaned = cleaned[:55] + "_" + digest
 

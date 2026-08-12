@@ -2,19 +2,17 @@
 
 from __future__ import annotations
 
-import re
 from typing import Any
 
 import structlog
 
+from ..config.server_tools import ServerToolRegistry
 from ..util.ids import new_tool_use_id
 from .schema_sanitizer import (
     sanitize_input_schema,
     sanitize_tool_name,
     truncate_description,
 )
-
-from ..config.server_tools import ServerToolRegistry
 
 _log = structlog.get_logger("nvd_claude_proxy.tools")
 
@@ -50,7 +48,7 @@ def _inject_server_tool_schema(tool: dict, registry: ServerToolRegistry | None) 
 def anthropic_tools_to_openai(
     tools: list[dict] | None,
     *,
-    tool_id_map: "ToolIdMap | None" = None,
+    tool_id_map: ToolIdMap | None = None,
     max_tools: int | None = None,
     description_cap: int = _DEFAULT_DESC_CAP,
     server_tool_registry: ServerToolRegistry | None = None,

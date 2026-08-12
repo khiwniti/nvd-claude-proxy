@@ -1,9 +1,10 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Callable
+from collections.abc import Callable
+from typing import TYPE_CHECKING, Any
 
-from fastapi import Request
 import structlog
+from fastapi import Request
 
 from ..db.models import Session
 from ..translators.tool_translator import ToolIdMap

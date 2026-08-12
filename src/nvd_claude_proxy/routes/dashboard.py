@@ -9,9 +9,9 @@ from pydantic import BaseModel
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ..clients.nvidia_client import NvidiaClient
 from ..db.database import get_db
 from ..db.models import ModelMapping, Session, TransformerToggle
-from ..clients.nvidia_client import NvidiaClient
 
 router = APIRouter(prefix="/api/dashboard", tags=["dashboard"])
 _log = structlog.get_logger("nvd_claude_proxy.dashboard")

@@ -14,16 +14,16 @@ This is part of a defense-in-depth strategy alongside:
 from __future__ import annotations
 
 import asyncio
-import psutil
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Callable
 
+import psutil
 import structlog
+from fastapi.responses import ORJSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import Response
-from fastapi.responses import ORJSONResponse
 
 from ..util.anthropic_headers import new_request_id, standard_response_headers
 

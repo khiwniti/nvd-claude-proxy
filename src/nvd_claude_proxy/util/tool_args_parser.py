@@ -98,9 +98,7 @@ def _repair_truncated(s: str) -> str | None:
         if not in_str:
             if c in ("{", "["):
                 stack.append(c)
-            elif c == "}" and stack and stack[-1] == "{":
-                stack.pop()
-            elif c == "]" and stack and stack[-1] == "[":
+            elif c == "}" and stack and stack[-1] == "{" or c == "]" and stack and stack[-1] == "[":
                 stack.pop()
 
     if not stack:

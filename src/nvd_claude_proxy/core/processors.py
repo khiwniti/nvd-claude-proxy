@@ -1,15 +1,16 @@
 from __future__ import annotations
 
 import re
-from typing import Any, Iterable, TYPE_CHECKING, Literal
+from collections.abc import Iterable
+from typing import TYPE_CHECKING, Any, Literal
 
-from .events import RawOpenAIChunk, TranslatedEvent, StreamState, StreamProcessor
-from .tool_accumulator import ToolAccumulator
 from ..translators.vision_translator import openai_image_url_to_anthropic
+from .events import RawOpenAIChunk, StreamProcessor, StreamState, TranslatedEvent
+from .tool_accumulator import ToolAccumulator
 
 if TYPE_CHECKING:
-    from ..translators.tool_translator import ToolIdMap
     from ..translators.tool_controller import ToolInvocationController
+    from ..translators.tool_translator import ToolIdMap
 
 BlockType = Literal["text", "thinking", "tool_use"]
 

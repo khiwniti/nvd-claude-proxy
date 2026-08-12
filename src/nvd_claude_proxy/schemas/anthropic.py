@@ -15,7 +15,6 @@ from typing import Annotated, Any, Literal, Union
 
 from pydantic import BaseModel, Field
 
-
 # ── Cache control ──────────────────────────────────────────────────────────────
 
 
@@ -151,20 +150,7 @@ class MCPToolResultBlock(BaseModel):
 
 
 ContentBlock = Annotated[
-    Union[
-        TextBlock,
-        ImageBlock,
-        DocumentBlock,
-        ToolUseBlock,
-        ToolResultBlock,
-        ThinkingBlock,
-        RedactedThinkingBlock,
-        SearchResultBlock,
-        WebSearchToolResultBlock,
-        CodeExecutionToolResultBlock,
-        MCPToolUseBlock,
-        MCPToolResultBlock,
-    ],
+    TextBlock | ImageBlock | DocumentBlock | ToolUseBlock | ToolResultBlock | ThinkingBlock | RedactedThinkingBlock | SearchResultBlock | WebSearchToolResultBlock | CodeExecutionToolResultBlock | MCPToolUseBlock | MCPToolResultBlock,
     Field(discriminator="type"),
 ]
 
@@ -218,7 +204,7 @@ class ToolChoiceNone(BaseModel):
 
 
 ToolChoice = Annotated[
-    Union[ToolChoiceAuto, ToolChoiceAny, ToolChoiceTool, ToolChoiceNone],
+    ToolChoiceAuto | ToolChoiceAny | ToolChoiceTool | ToolChoiceNone,
     Field(discriminator="type"),
 ]
 

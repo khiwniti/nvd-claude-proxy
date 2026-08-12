@@ -6,6 +6,7 @@ import asyncio
 from typing import Any
 
 import structlog
+
 from nvd_claude_proxy.config.models import CapabilityManifest
 from nvd_claude_proxy.translators.tool_translator import ToolIdMap
 
@@ -14,7 +15,8 @@ logger = structlog.get_logger(__name__)
 # jsonschema is an optional dependency. When absent, schema validation is
 # skipped gracefully (arg_validation flag in ToolConfig has no effect).
 try:
-    from jsonschema import Draft7Validator, ValidationError as _SchemaValidationError
+    from jsonschema import Draft7Validator
+    from jsonschema import ValidationError as _SchemaValidationError
 
     _HAS_JSONSCHEMA = True
 except ImportError:
@@ -163,4 +165,3 @@ class ToolInvocationController:
 
     async def _dispatch(self, call: dict[str, Any]) -> None:
         """Placeholder for local tool execution. Not used in proxy mode."""
-        pass

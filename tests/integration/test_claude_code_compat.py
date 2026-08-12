@@ -11,7 +11,7 @@ They test the full request/response cycle including:
 from __future__ import annotations
 
 import pytest
-from httpx import AsyncClient, ASGITransport
+from httpx import ASGITransport, AsyncClient
 
 from nvd_claude_proxy.app import create_app
 

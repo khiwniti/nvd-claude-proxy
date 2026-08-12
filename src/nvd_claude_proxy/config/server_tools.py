@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, List, Set
+from typing import Any
 
 import yaml
 
@@ -10,7 +10,7 @@ import yaml
 @dataclass(slots=True)
 class ServerToolSpec:
     family: str
-    versions: List[int]
+    versions: list[int]
     beta: str
     schema_path: str | None = None
     _cached_schema: dict[str, Any] | None = None
@@ -48,9 +48,9 @@ class ServerToolSpec:
 
 
 class ServerToolRegistry:
-    def __init__(self, specs: List[ServerToolSpec]) -> None:
+    def __init__(self, specs: list[ServerToolSpec]) -> None:
         self.specs = specs
-        self._all_types: Set[str] = set()
+        self._all_types: set[str] = set()
         for spec in specs:
             for v in spec.versions:
                 self._all_types.add(f"{spec.family}_{v}")

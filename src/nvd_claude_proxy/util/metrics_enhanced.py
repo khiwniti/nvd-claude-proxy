@@ -26,7 +26,7 @@ import logging
 _log = logging.getLogger("nvd_claude_proxy.metrics_enhanced")
 
 try:
-    from prometheus_client import Counter, Histogram, Gauge
+    from prometheus_client import Counter, Gauge, Histogram
 
     # ── Cache token metrics (estimated) ───────────────────────────────────
     _tokens_cache_creation = Counter(
