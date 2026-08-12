@@ -36,9 +36,7 @@ def inject_reasoning_toggle(
         # effort mapping: high -> detailed thinking on, max/xhigh or large budget -> extensive thinking on
         mode = "detailed thinking"
         is_extensive = False
-        if isinstance(effort, str) and effort.lower() in ("max", "xhigh"):
-            is_extensive = True
-        elif isinstance(effort, (int, float)) and effort >= 8000:
+        if isinstance(effort, str) and effort.lower() in ("max", "xhigh") or isinstance(effort, (int, float)) and effort >= 8000:
             is_extensive = True
 
         if is_extensive:

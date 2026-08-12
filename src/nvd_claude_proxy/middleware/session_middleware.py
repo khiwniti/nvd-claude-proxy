@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-from typing import Callable
+from collections.abc import Callable
 
 import structlog
 from fastapi import Request, Response
-from starlette.middleware.base import BaseHTTPMiddleware
 from sqlalchemy.future import select
+from starlette.middleware.base import BaseHTTPMiddleware
 
 from ..db.database import async_session_factory
 from ..db.models import Session

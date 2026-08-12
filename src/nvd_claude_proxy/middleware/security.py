@@ -13,15 +13,15 @@ from __future__ import annotations
 
 import re
 import time
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
+from urllib.parse import urlparse
 
 import structlog
+from fastapi.responses import ORJSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import Response
-from fastapi.responses import ORJSONResponse
-from urllib.parse import urlparse
-
 
 _log = structlog.get_logger("nvd_claude_proxy.security")
 

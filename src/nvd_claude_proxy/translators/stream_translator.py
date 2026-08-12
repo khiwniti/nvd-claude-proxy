@@ -39,8 +39,9 @@ Rules this state machine enforces:
 from __future__ import annotations
 
 import re
+from collections.abc import Iterator
 from dataclasses import dataclass, field
-from typing import Iterator, Literal
+from typing import Literal
 
 from ..util.ids import new_message_id, new_thinking_signature
 from .tool_controller import ToolInvocationController
@@ -523,7 +524,7 @@ class StreamTranslator:
             if self._open_block_type != "text":
                 yield from self._close_any_open()
                 yield from self._open_text_block()
-            warning = f"\n[PROXY BLOCKED tool '{buf.name}' due to invalid args: {str(e)}]\n"
+            warning = f"\n[PROXY BLOCKED tool '{buf.name}' due to invalid args: {e!s}]\n"
             yield from self._emit(
                 "content_block_delta",
                 {

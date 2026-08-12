@@ -1,7 +1,8 @@
 from __future__ import annotations
 
-import orjson
 from dataclasses import dataclass
+
+import orjson
 
 
 def encode_sse(event: str, data: dict, event_id: str | None = None) -> bytes:

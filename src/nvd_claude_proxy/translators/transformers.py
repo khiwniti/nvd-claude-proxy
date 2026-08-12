@@ -3,12 +3,18 @@ from __future__ import annotations
 import json
 import re
 import secrets
-from typing import Any, Protocol, runtime_checkable, Callable
+from collections.abc import Callable
+from typing import Any, Protocol, runtime_checkable
 
 import structlog
 from json_repair import repair_json
 
 _log = structlog.get_logger("nvd_claude_proxy.transformers")
+
+# Precompiled regular expression to match invalid ASCII control characters (0-31)
+# except \t (9), \n (10), \r (13). This is significantly faster than character-by-character
+# iteration in Python.
+_INVALID_CTRL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
 
 
 @runtime_checkable
@@ -88,7 +94,9 @@ class CharFixerTransformer:
     def _fix_value(self, val: Any) -> Any:
         if isinstance(val, str):
             # Strip ASCII control characters except \n, \r, \t
-            fixed = "".join(ch for ch in val if ord(ch) >= 32 or ch in "\n\r\t")
+            # Utilizing a precompiled regular expression is optimized in C and
+            # scales much better for large payload strings.
+            fixed = _INVALID_CTRL_RE.sub("", val)
             if fixed != val and self.on_fix:
                 self.on_fix("char_fix", {"before": val, "after": fixed})
             return fixed

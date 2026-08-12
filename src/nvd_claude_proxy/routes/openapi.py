@@ -16,7 +16,7 @@ from typing import Any
 from fastapi import APIRouter, Request
 from fastapi.responses import ORJSONResponse
 
-from ..util.anthropic_headers import standard_response_headers, new_request_id
+from ..util.anthropic_headers import new_request_id, standard_response_headers
 
 router = APIRouter()
 
@@ -577,8 +577,10 @@ ANTHROPIC_OPENAPI_SCHEMA: dict[str, Any] = {
 }
 
 
-from ..schemas.canonical import CanonicalRequest, CanonicalResponse, ErrorResponse
 from pydantic.json_schema import models_json_schema
+
+from ..schemas.canonical import CanonicalRequest, CanonicalResponse, ErrorResponse
+
 
 def _build_dynamic_openapi() -> dict[str, Any]:
     spec = dict(ANTHROPIC_OPENAPI_SCHEMA)

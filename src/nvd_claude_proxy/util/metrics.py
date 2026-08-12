@@ -17,7 +17,7 @@ import logging
 _log = logging.getLogger("nvd_claude_proxy.metrics")
 
 try:
-    from prometheus_client import Counter, Histogram, generate_latest, CONTENT_TYPE_LATEST
+    from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 
     _requests_total = Counter(
         "nvd_proxy_requests_total",

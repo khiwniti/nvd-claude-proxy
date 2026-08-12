@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Any, Literal, Iterable
+from typing import Any, Literal
 
 
 @dataclass(slots=True)
@@ -60,4 +61,3 @@ class StreamProcessor(ABC):
     @abstractmethod
     def process(self, chunk: RawOpenAIChunk, state: StreamState) -> Iterable[TranslatedEvent]:
         """Process a raw chunk and yield translated events."""
-        pass

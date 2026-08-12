@@ -146,6 +146,7 @@ def _save_api_key(api_key: str) -> None:
 
 def _load_registry(settings=None):
     import warnings
+
     from ..config.models import load_model_registry
 
     path = None
@@ -319,6 +320,7 @@ def _run_proxy_and_claude(
     # ── reuse existing proxy if already healthy ─────────────────────────────
     # Check if a proxy is already running on the port.
     is_up = _wait_for_proxy(host, port, timeout=1.0)
+    reused = False
     if is_up:
         # Check if the version matches.
         matches = _wait_for_proxy(host, port, timeout=0.5, required_version=__version__)
@@ -328,14 +330,24 @@ def _run_proxy_and_claude(
 
             def _stop_proxy():
                 pass  # not ours to stop
+            reused = True
         else:
-            err_console.print(f"[yellow]⚠ Stale proxy detected on port {port}.[/yellow]")
-            err_console.print(f"  Current version: [bold]{__version__}[/bold]")
-            err_console.print(
-                "  Run [cyan]ncp kill[/cyan] to stop the old instance, then try again."
-            )
-            raise typer.Exit(1)
-    else:
+            # Stale proxy detected. If PROXY_AUTO_KILL=1 is set, kill it automatically.
+            if os.environ.get("PROXY_AUTO_KILL") == "1":
+                bind_preflight_check(host, port)
+            else:
+                err_console.print(f"[yellow]⚠ Stale proxy detected on port {port}.[/yellow]")
+                err_console.print(f"  Current version: [bold]{__version__}[/bold]")
+                err_console.print(
+                    "  Run [cyan]ncp kill[/cyan] to stop the old instance, then try again."
+                )
+                raise typer.Exit(1)
+
+    if not reused:
+        # Port is not responding, or stale proxy was just killed.
+        # Check if port is in use and handle according to PROXY_AUTO_KILL.
+        bind_preflight_check(host, port)
+
         # ── start the proxy as a subprocess ───────────────────────────────────
         env = os.environ.copy()
         env["PROXY_HOST"] = host
@@ -529,7 +541,7 @@ def _ensure_claude(*, update: bool = False) -> str | None:
         return claude
 
 
-def _npm_global_bin_candidates() -> list["Path"]:
+def _npm_global_bin_candidates() -> list[Path]:
     """Common npm global bin directories that might not be in PATH."""
     home = Path.home()
     candidates = [
@@ -632,7 +644,7 @@ def models_list() -> None:
     tbl.add_column("Failover →", style="dim")
 
     for alias, spec in registry.specs.items():
-        marker = lambda v: "[green]✓[/green]" if v else "[dim]–[/dim]"  # noqa: E731
+        marker = lambda v: "[green]✓[/green]" if v else "[dim]–[/dim]"
         default_tag = ""
         if alias == registry.default_big:
             default_tag = " [dim](big)[/dim]"
@@ -888,6 +900,87 @@ def dashboard(
 
     console.print(f"Opening [cyan]{url}[/cyan] ...")
     webbrowser.open(url)
+
+
+def bind_preflight_check(host: str, port: int) -> None:
+    """Pre-flight check to see if the port is already in use.
+
+    If in use, either kills it automatically (if PROXY_AUTO_KILL=1) or prints
+    an abort message and exits.
+    """
+    import socket
+
+    # We try to bind to check if port is in use
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        try:
+            s.bind((host, port))
+            return  # Port is free, we're good!
+        except OSError:
+            pass  # Port is in use
+
+    # Port is in use. Try to find the PID(s).
+    pids: list[str] = []
+    try:
+        # Run lsof to get the PID(s) using the port
+        result = subprocess.run(
+            ["lsof", "-ti", f"tcp:{port}"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        pids = [p.strip() for p in result.stdout.splitlines() if p.strip()]
+    except Exception:  # noqa: BLE001
+        pass
+
+    # Exclude our own PID
+    my_pid = str(os.getpid())
+    pids = [pid for pid in pids if pid != my_pid]
+
+    pid_str = pids[0] if pids else "unknown"
+
+    # Check if PROXY_AUTO_KILL is set to "1"
+    auto_kill = os.environ.get("PROXY_AUTO_KILL") == "1"
+
+    # Get the command name used to run
+    cmd_name = "ncp"
+    if sys.argv and sys.argv[0]:
+        base_name = os.path.basename(sys.argv[0])
+        if "nim" in base_name:
+            cmd_name = "nim"
+
+    if auto_kill and pids:
+        # Gracefully stop using the same logic as our `kill` command
+        for pid in pids:
+            try:
+                iid = int(pid)
+                os.kill(iid, signal.SIGTERM)
+                # Wait up to 3 seconds for the port to be freed
+                deadline = time.monotonic() + 3.0
+                while time.monotonic() < deadline:
+                    time.sleep(0.1)
+                    try:
+                        os.kill(iid, 0)  # raises ProcessLookupError if dead
+                    except ProcessLookupError:
+                        break
+                else:
+                    os.kill(iid, signal.SIGKILL)
+            except Exception:  # noqa: BLE001
+                pass
+
+        # Double check if the port is now free
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+            try:
+                s.bind((host, port))
+                return  # Port is free now, proceed!
+            except OSError:
+                pass
+
+    # Port is occupied and we can't/didn't free it. Abort.
+    print(f"\n[bind-preflight] port {port} is already in use (PID {pid_str}).")
+    print("  Set PROXY_AUTO_KILL=1 to free it automatically, or run:")
+    print(f"  {cmd_name} kill --port {port}")
+    print("Aborting before uvicorn raises [Errno 98].\n")
+    sys.exit(1)
 
 
 # ── ncp kill ──────────────────────────────────────────────────────────────────

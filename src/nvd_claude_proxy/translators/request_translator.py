@@ -19,8 +19,8 @@ from .tool_translator import (
     anthropic_tool_choice_to_openai,
     anthropic_tools_to_openai,
 )
-from .vision_translator import anthropic_image_to_openai
 from .transformers import TransformerChain
+from .vision_translator import anthropic_image_to_openai
 
 _log = structlog.get_logger("nvd_claude_proxy.translator")
 

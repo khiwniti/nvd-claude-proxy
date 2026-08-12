@@ -9,32 +9,31 @@ These tests verify:
 
 from __future__ import annotations
 
-import pytest
 import time
 
+import pytest
 from fastapi import FastAPI
 from fastapi.responses import PlainTextResponse
 from starlette.testclient import TestClient
 
 from nvd_claude_proxy.middleware.security import (
     AuthMiddleware,
-    is_url_blocked,
     extract_urls_from_body,
+    is_url_blocked,
 )
 from nvd_claude_proxy.schemas.validators import (
     MessagesRequest,
-    validate_messages_request,
-    sanitize_for_logging,
     is_server_tool,
+    sanitize_for_logging,
+    validate_messages_request,
 )
 from nvd_claude_proxy.util.circuit_breaker import (
     CircuitBreaker,
     CircuitBreakerConfig,
     CircuitBreakerOpenError,
-    CircuitState,
     CircuitBreakerRegistry,
+    CircuitState,
 )
-
 
 # ── SSRF Protection Tests ─────────────────────────────────────────────────────
 

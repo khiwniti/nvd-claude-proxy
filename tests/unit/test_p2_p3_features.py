@@ -11,13 +11,12 @@ import pytest
 from fastapi.testclient import TestClient
 
 from nvd_claude_proxy.app import create_app
-from nvd_claude_proxy.config.models import ModelRegistry, CapabilityManifest, load_model_registry
+from nvd_claude_proxy.config.models import CapabilityManifest, ModelRegistry, load_model_registry
 from nvd_claude_proxy.translators.request_translator import translate_request
 from nvd_claude_proxy.translators.stream_translator import StreamTranslator
-from nvd_claude_proxy.translators.tool_translator import ToolIdMap
 from nvd_claude_proxy.translators.tool_controller import ToolInvocationController
+from nvd_claude_proxy.translators.tool_translator import ToolIdMap
 from nvd_claude_proxy.util.pdf_extractor import document_block_to_text
-
 
 # ── CapabilityManifest failover_to ──────────────────────────────────────────────────────
 
@@ -327,8 +326,9 @@ def test_sighup_reload_updates_registry(tmp_path):
     if not hasattr(signal, "SIGHUP"):
         pytest.skip("SIGHUP not available on this platform")
     import yaml
-    from nvd_claude_proxy.app import _install_sighup_handler
     from fastapi import FastAPI
+
+    from nvd_claude_proxy.app import _install_sighup_handler
 
     cfg = {
         "defaults": {"big": "model-a", "small": "model-a"},

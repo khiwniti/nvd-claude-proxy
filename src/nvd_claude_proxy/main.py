@@ -9,6 +9,9 @@ from .config.settings import get_settings
 
 def run() -> None:
     s = get_settings()
+    from .cli.main import bind_preflight_check
+    bind_preflight_check(s.proxy_host, s.proxy_port)
+
     # uvloop/httptools aren't available on Windows; fall back gracefully.
     loop = "auto"
     http = "auto"
